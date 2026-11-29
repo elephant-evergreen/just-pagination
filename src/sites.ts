@@ -34,7 +34,13 @@ function render() {
       if (hosts?.has(name)) {
         const remove = document.createElement("button");
         remove.type = "button";
-        remove.textContent = "×";
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("viewBox", "0 0 12 12");
+        icon.setAttribute("aria-hidden", "true");
+        const stroke = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        stroke.setAttribute("d", "M3 3l6 6M9 3l-6 6");
+        icon.append(stroke);
+        remove.append(icon);
         remove.disabled = busy;
         remove.setAttribute("aria-label", "Enable pagination on " + name);
         remove.addEventListener("click", () => {
