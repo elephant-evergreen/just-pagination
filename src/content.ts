@@ -42,12 +42,24 @@ type Decisions = import("./protocol.js").Decisions;
   ];
   const directions = ["previous", "next"] as const;
   type Targets = Partial<Record<Direction, HTMLElement>>;
-  type Group = { root: Element; controls: HTMLElement[]; current?: Element; currentPage?: number };
+  type QuerySeries = {
+    origin: string;
+    pathname: string;
+    fixed: string;
+    varying: { key: string; basePage: number; baseValue: number; step: number }[];
+  };
+  type Group = {
+    root: Element;
+    controls: HTMLElement[];
+    current?: Element;
+    currentPage?: number;
+    series?: QuerySeries;
+  };
   type NumberedAddress = NonNullable<ReturnType<typeof pageAddress>> & { number: number };
   const paginationSelector =
     "nav,[role=navigation],[class*=paginat i],[class*=pager i],[class*=pagenav i],[class*=page-nav i],[data-pagination]";
   const selectedSelector =
-    '.active,.selected,.current,.is-current,[class$="--current"],[class*="--current "],[aria-label^="Current page," i]';
+    '.active,.selected,.current,.is-current,[class$="--current"],[class*="--current "],[class$="-active"],[class*="-active "],[aria-label^="Current page," i]';
   const currentSelector = "[aria-current=page],[aria-current=true]";
   const pageParameter = /^(?:p|page|paged|pageno|pagenum|pagenumber|pg|start(?:_index|row)?|offset|skip|bsi)$/i;
   const pagePath = /\/(?:page[\/=-]?|p)\d+(?:\.html)?\/?$/i;
@@ -90,18 +102,38 @@ type Decisions = import("./protocol.js").Decisions;
     );
   }
 
+  function usablePageLink(node: Element): node is HTMLAnchorElement {
+    return (
+      node instanceof HTMLAnchorElement &&
+      !node.closest(nonPagination + ",form[method=dialog]") &&
+      availableControl(node) &&
+      !node.hasAttribute("download") &&
+      (!node.target || node.target === "_self") &&
+      !clickOnlyLink(node) &&
+      Boolean(safeDestination(node.href))
+    );
+  }
+
   function usable(node: Element): node is HTMLElement {
     if (node.closest(nonPagination + ",form[method=dialog]") || !availableControl(node)) return false;
     if (node instanceof HTMLAnchorElement) {
-      if (node.hasAttribute("download") || (node.target && node.target !== "_self")) return false;
-      if (clickOnlyLink(node)) return isLoadMoreLabel(node);
-      if (!safeDestination(node.href)) return false;
+      if (clickOnlyLink(node)) {
+        return !node.hasAttribute("download") && (!node.target || node.target === "_self") && isLoadMoreLabel(node);
+      }
+      if (!usablePageLink(node)) return false;
       if (!node.closest("form") || pageAddress(new URL(node.href))) return true;
       const direction = directionOf(node);
       return direction !== "unknown" && adjacentAddress(node.href, direction);
     }
     return (
       node.matches(buttonSelector) && !node.closest("a,form") && (!(node instanceof HTMLButtonElement) || !node.form)
+    );
+  }
+
+  function usableInGroup(group: Group, control: Element): control is HTMLElement {
+    return (
+      usable(control) ||
+      Boolean(group.series && usablePageLink(control) && seriesPage(group.series, new URL(control.href)) !== undefined)
     );
   }
 
@@ -356,11 +388,148 @@ type Decisions = import("./protocol.js").Decisions;
     return [...routes.values()].some((values) => values.size >= 2);
   }
 
+  function queryEntries(url: URL) {
+    const entries = new Map<string, string>();
+    for (const [key, value] of url.searchParams) {
+      if (trackingParameter.test(key)) continue;
+      if (entries.has(key)) return;
+      entries.set(key, value);
+    }
+    return entries;
+  }
+
+  function sortedQuery(entries: Map<string, string>, excluded: Set<string>) {
+    const parameters = new URLSearchParams();
+    for (const key of [...entries.keys()].sort()) {
+      if (!excluded.has(key)) parameters.set(key, entries.get(key)!);
+    }
+    return parameters.toString();
+  }
+
+  function seriesPage(series: QuerySeries, url: URL) {
+    if (url.origin !== series.origin || url.pathname !== series.pathname) return;
+    const entries = queryEntries(url);
+    if (!entries) return;
+    const excluded = new Set(series.varying.map((entry) => entry.key));
+    if (sortedQuery(entries, excluded) !== series.fixed) return;
+    let page: number | undefined;
+    for (const { key, basePage, baseValue, step } of series.varying) {
+      const raw = entries.get(key);
+      if (!raw || !/^\d{1,8}$/.test(raw)) return;
+      const candidate = basePage + (Number(raw) - baseValue) / step;
+      if (!Number.isInteger(candidate) || candidate < 1) return;
+      if (page !== undefined && page !== candidate) return;
+      page = candidate;
+    }
+    return page;
+  }
+
+  function querySeriesFrom(controls: HTMLElement[], currentPage: number | undefined): QuerySeries | undefined {
+    const current = new URL(location.href);
+    const currentEntries = queryEntries(current);
+    if (!currentEntries) return;
+    const byPage = new Map<number, { page: number; url: URL; entries: Map<string, string> }>();
+    for (const control of controls) {
+      if (!usablePageLink(control)) continue;
+      const page = numberOf(control);
+      if (page === undefined || page < 1) continue;
+      const url = new URL(control.href);
+      const entries = queryEntries(url);
+      if (!entries) return;
+      const existing = byPage.get(page);
+      if (existing) {
+        if (existing.url.href !== url.href) return;
+        continue;
+      }
+      byPage.set(page, { page, url, entries });
+    }
+    const samples = [...byPage.values()];
+    if (!samples.length) return;
+    if (samples.length === 1) {
+      const [only] = samples;
+      if (
+        currentPage === undefined ||
+        currentPage === only.page ||
+        only.url.origin !== current.origin ||
+        only.url.pathname !== current.pathname
+      )
+        return;
+      if (
+        currentPage === 1 &&
+        only.page === 2 &&
+        !pageAddress(current) &&
+        only.entries.size > currentEntries.size &&
+        [...currentEntries].every(([key, value]) => only.entries.get(key) === value)
+      ) {
+        const varying: QuerySeries["varying"] = [];
+        for (const [key, raw] of only.entries) {
+          if (currentEntries.has(key)) continue;
+          if (!/^\d{1,8}$/.test(raw) || Number(raw) < 1) return;
+          const value = Number(raw);
+          varying.push({ key, basePage: 2, baseValue: value, step: value });
+        }
+        if (!varying.length) return;
+        return {
+          origin: current.origin,
+          pathname: current.pathname,
+          fixed: sortedQuery(currentEntries, new Set()),
+          varying,
+        };
+      }
+      samples.push({ page: currentPage, url: current, entries: currentEntries });
+    }
+    const [first, second] = samples;
+    if (!first || !second) return;
+    if (samples.some((sample) => sample.url.origin !== current.origin || sample.url.pathname !== current.pathname))
+      return;
+    const keys = [...first.entries.keys()];
+    if (samples.some((sample) => sample.entries.size !== keys.length || keys.some((key) => !sample.entries.has(key))))
+      return;
+    const varyingKeys = keys.filter((key) =>
+      samples.some((sample) => sample.entries.get(key) !== first.entries.get(key)),
+    );
+    if (!varyingKeys.length) return;
+    const varying: QuerySeries["varying"] = [];
+    for (const key of varyingKeys) {
+      if (samples.some((sample) => !/^\d{1,8}$/.test(sample.entries.get(key) ?? ""))) return;
+      const baseValue = Number(first.entries.get(key));
+      const secondValue = Number(second.entries.get(key));
+      const step = (secondValue - baseValue) / (second.page - first.page);
+      if (
+        !Number.isInteger(step) ||
+        step <= 0 ||
+        samples.some((sample) => Number(sample.entries.get(key)) - baseValue !== (sample.page - first.page) * step)
+      )
+        return;
+      varying.push({ key, basePage: first.page, baseValue, step });
+    }
+    const series: QuerySeries = {
+      origin: current.origin,
+      pathname: current.pathname,
+      fixed: sortedQuery(first.entries, new Set(varyingKeys)),
+      varying,
+    };
+    const hasVaryingInCurrent = varyingKeys.some((key) => currentEntries.has(key));
+    if (hasVaryingInCurrent) {
+      const urlPage = seriesPage(series, current);
+      if (urlPage === undefined || (currentPage !== undefined && urlPage !== currentPage)) return;
+    } else if (currentPage === undefined || pageAddress(current)) {
+      return;
+    }
+    return series;
+  }
+
   function pageDirection(control: HTMLElement, group: Group | undefined) {
     if (!(control instanceof HTMLAnchorElement)) return;
     const direct = addressDirection(control.href);
     if (direct) return direct;
     if (!group) return;
+    if (group.series && group.currentPage !== undefined) {
+      const targetPage = seriesPage(group.series, new URL(control.href));
+      if (targetPage !== undefined && targetPage !== group.currentPage) {
+        return targetPage > group.currentPage ? "next" : "previous";
+      }
+    }
     const page = numberOf(control);
     if (page === undefined || group.currentPage === undefined) return;
     const url = new URL(control.href);
@@ -519,11 +688,14 @@ type Decisions = import("./protocol.js").Decisions;
         const controls = [...root.querySelectorAll<HTMLElement>(controlSelector)];
         const current = currentControl(root, controls);
         const url = new URL(location.href);
+        const series = querySeriesFrom(controls, current ? numberOf(current) : undefined);
         const currentPage = current
           ? numberOf(current)
-          : (inferredPage(controls, url) ?? pageFromNumberedLinks(controls, url));
+          : (inferredPage(controls, url) ??
+            pageFromNumberedLinks(controls, url) ??
+            (series ? seriesPage(series, url) : undefined));
         return controls.length && (currentPage !== undefined || routeEvidence(controls, currentPage))
-          ? [{ root, controls, current, currentPage }]
+          ? [{ root, controls, current, currentPage, series }]
           : [];
       });
     const seen = new Set<Element>();
@@ -926,7 +1098,7 @@ type Decisions = import("./protocol.js").Decisions;
         const { controls, current, currentPage } = group;
         const adjacent = currentPage === undefined ? undefined : currentPage + (direction === "next" ? 1 : -1);
         const available = controls
-          .filter(usable)
+          .filter((control) => usableInGroup(group, control))
           .filter(
             (control) =>
               !current?.contains(control) &&
@@ -936,9 +1108,18 @@ type Decisions = import("./protocol.js").Decisions;
               (!(control instanceof HTMLAnchorElement) || pageDirection(control, group) === direction),
           );
         const named = available.filter((control) => directionOf(control) === direction);
-        const adjacentControls = available.filter(
+        const numberedAdjacent = available.filter(
           (control) => adjacent !== undefined && numberOf(control) === adjacent,
         );
+        const adjacentControls = numberedAdjacent.length
+          ? numberedAdjacent
+          : available.filter(
+              (control) =>
+                adjacent !== undefined &&
+                group.series !== undefined &&
+                control instanceof HTMLAnchorElement &&
+                seriesPage(group.series, new URL(control.href)) === adjacent,
+            );
         const adjacentKeys = new Set(adjacentControls.map(destinationKey));
         const matchingNamed = adjacentControls.length
           ? named.filter((control) => adjacentKeys.has(destinationKey(control)))

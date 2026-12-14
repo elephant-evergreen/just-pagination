@@ -1311,3 +1311,229 @@ test("a styled label that wraps a real control stays out of the pager", async ()
     expect(clicks).toEqual([]);
   });
 });
+
+function rangeQueryHref(
+  page: number,
+  options: { step?: number; filter?: string; action?: string; extra?: string } = {},
+) {
+  const step = options.step ?? 10;
+  const from = (page - 1) * step + 1;
+  const to = page * step;
+  const action = options.action ?? "changePage";
+  const filter = options.filter ?? "2";
+  const extra = options.extra ? `&${options.extra}` : "";
+  return `/messages/?action=${action}&category=03&filter=${filter}&limit=${step}&from_row=${from}&to_row=${to}${extra}`;
+}
+
+function rangePager(
+  current: number,
+  pages: number[],
+  options: { step?: number; filter?: string; inForm?: boolean; activeTag?: "li" | "a"; omitCurrent?: boolean } = {},
+) {
+  const href = (page: number) => rangeQueryHref(page, options);
+  const items: string[] = [];
+  if (current > 1) {
+    items.push(`<a id="prev-icon" class="pager-item" href="${href(current - 1)}"><i class="icon-angle-left"></i></a>`);
+  }
+  for (const page of pages) {
+    if (page === current) {
+      if (options.omitCurrent) continue;
+      if (options.activeTag === "a") {
+        items.push(`<a id="page-${page}" class="pager-item pager-item-active" href="${href(page)}">${page}</a>`);
+      } else {
+        items.push(`<li class="pager-item pager-item-active">${page}</li>`);
+      }
+    } else {
+      items.push(`<a id="page-${page}" class="pager-item" href="${href(page)}">${page}</a>`);
+    }
+  }
+  if (current < pages[pages.length - 1]) {
+    items.push(`<a id="next-icon" class="pager-item" href="${href(current + 1)}"><i class="icon-angle-right"></i></a>`);
+  }
+  const markup = `<div class="pager-wrap"><p>119 items</p><ul class="pagination">${items.join("")}</ul></div>`;
+  return options.inForm
+    ? `<form action="/messages/" method="post">${listing}${markup}</form>`
+    : `<main>${listing}${markup}</main>`;
+}
+
+test("a range-query pager turns inside a form and without calling Jev", async () => {
+  const html = rangePager(2, [1, 2, 3, 4, 12], { inForm: true });
+  await withPage(
+    html,
+    ({ clicks, fallback, press }) => {
+      expect(press("ArrowLeft")).toBe(true);
+      expect(press()).toBe(true);
+      expect(clicks).toEqual(["page-1", "page-3"]);
+      expect(fallback).toEqual([]);
+    },
+    true,
+    rangeQueryHref(2),
+  );
+
+  await withPage(
+    rangePager(2, [1, 2, 3, 4, 12], { inForm: true, activeTag: "a" }),
+    ({ clicks, fallback, press }) => {
+      expect(press("ArrowLeft")).toBe(true);
+      expect(press()).toBe(true);
+      expect(clicks).toEqual(["page-1", "page-3"]);
+      expect(fallback).toEqual([]);
+    },
+    true,
+    rangeQueryHref(2),
+  );
+});
+
+test("a range-query pager handles first, last, and duplicated pagers including unpaged initial URLs", async () => {
+  await withPage(
+    rangePager(1, [1, 2, 3, 4, 12], { inForm: true }),
+    ({ clicks, fallback, press }) => {
+      expect(press("ArrowLeft")).toBe(false);
+      expect(press()).toBe(true);
+      expect(clicks).toEqual(["page-2"]);
+      expect(fallback).toEqual([]);
+    },
+    true,
+    "/messages/?action=init&category=03&filter=2",
+  );
+
+  await withPage(
+    rangePager(2, [1, 2, 3, 4, 12], { inForm: true }),
+    ({ clicks, fallback, press }) => {
+      expect(press("ArrowLeft")).toBe(true);
+      expect(press()).toBe(true);
+      expect(clicks).toEqual(["page-1", "page-3"]);
+      expect(fallback).toEqual([]);
+    },
+    true,
+    "/messages/",
+  );
+
+  await withPage(
+    rangePager(12, [1, 10, 11, 12], { inForm: true }),
+    ({ clicks, fallback, press }) => {
+      expect(press("ArrowLeft")).toBe(true);
+      expect(press()).toBe(false);
+      expect(clicks).toEqual(["page-11"]);
+      expect(fallback).toEqual([]);
+    },
+    true,
+    rangeQueryHref(12),
+  );
+
+  const repeated = rangePager(2, [1, 2, 3, 4, 12], { inForm: true });
+  await withPage(
+    repeated + repeated,
+    ({ clicks, fallback, press }) => {
+      expect(press("ArrowLeft")).toBe(true);
+      expect(press()).toBe(true);
+      expect(clicks).toEqual(["page-1", "page-3"]);
+      expect(fallback).toEqual([]);
+    },
+    true,
+    rangeQueryHref(2),
+  );
+});
+
+test("a range-query pager handles short lists and missing current markers across step sizes", async () => {
+  for (const step of [1, 10, 25, 50]) {
+    await withPage(
+      rangePager(2, [1, 2, 3], { inForm: true, step }),
+      ({ clicks, fallback, press }) => {
+        expect(press("ArrowLeft")).toBe(true);
+        expect(press()).toBe(true);
+        expect(clicks).toEqual(["page-1", "page-3"]);
+        expect(fallback).toEqual([]);
+      },
+      true,
+      rangeQueryHref(2, { step }),
+    );
+  }
+
+  await withPage(
+    rangePager(2, [1, 2], { inForm: true }),
+    ({ clicks, fallback, press }) => {
+      expect(press("ArrowLeft")).toBe(true);
+      expect(press()).toBe(false);
+      expect(clicks).toEqual(["page-1"]);
+      expect(fallback).toEqual([]);
+    },
+    true,
+    rangeQueryHref(2),
+  );
+
+  await withPage(
+    rangePager(1, [1, 2], { inForm: true }),
+    ({ clicks, fallback, press }) => {
+      expect(press("ArrowLeft")).toBe(false);
+      expect(press()).toBe(true);
+      expect(clicks).toEqual(["page-2"]);
+      expect(fallback).toEqual([]);
+    },
+    true,
+    "/messages/?action=changePage&category=03&filter=2&limit=10",
+  );
+
+  await withPage(
+    rangePager(2, [1, 2, 3, 4, 12], { inForm: true, omitCurrent: true }),
+    ({ clicks, fallback, press }) => {
+      expect(press("ArrowLeft")).toBe(true);
+      expect(press()).toBe(true);
+      expect(clicks).toEqual(["page-1", "page-3"]);
+      expect(fallback).toEqual([]);
+    },
+    true,
+    rangeQueryHref(2),
+  );
+});
+
+test("a range-query pager rejects stale filters, inconsistent series, and plain form controls", async () => {
+  await withPage(
+    rangePager(2, [1, 2, 3, 4, 12], { inForm: true, filter: "2" }),
+    ({ clicks, press }) => {
+      expect(press("ArrowLeft")).toBe(false);
+      expect(press()).toBe(false);
+      expect(clicks).toEqual([]);
+    },
+    true,
+    rangeQueryHref(2, { filter: "3" }),
+  );
+
+  await withPage(
+    rangePager(2, [1, 2, 3, 4, 12], { inForm: true }),
+    ({ clicks, press }) => {
+      expect(press("ArrowLeft")).toBe(false);
+      expect(press()).toBe(false);
+      expect(clicks).toEqual([]);
+    },
+    true,
+    rangeQueryHref(3),
+  );
+
+  const skewed = rangePager(2, [1, 2, 3, 4, 12], { inForm: true }).replace("from_row=31", "from_row=99");
+  await withPage(
+    skewed,
+    ({ clicks, press }) => {
+      expect(press("ArrowLeft")).toBe(false);
+      expect(press()).toBe(false);
+      expect(clicks).toEqual([]);
+    },
+    true,
+    rangeQueryHref(2),
+  );
+
+  const plainForm =
+    '<form action="/messages/"><ul class="pagination">' +
+    '<li class="pager-item-active">2</li>' +
+    '<a id="other" href="/messages/?view=help">3</a>' +
+    '<button id="submit" type="submit">Next</button></ul></form>';
+  await withPage(
+    plainForm,
+    ({ clicks, press }) => {
+      expect(press("ArrowLeft")).toBe(false);
+      expect(press()).toBe(false);
+      expect(clicks).toEqual([]);
+    },
+    true,
+    "/messages/?view=inbox",
+  );
+});
