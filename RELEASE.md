@@ -1,29 +1,22 @@
 # Release Just Pagination
 
-A `vMAJOR.MINOR.PATCH` tag starts **Release**. The workflow verifies that the annotated tag points at an exact commit on `main` with a successful **Check** run, then builds the ZIP, verifies its checksum, and creates or resumes a draft [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
+A `vYEAR.MONTHDAY.SEQUENCE` tag starts **Release**. The workflow verifies that the annotated tag points at an exact commit on `main` with a successful **Check** run, then builds the ZIP, verifies its checksum, and creates or resumes a draft [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
 
 The workflow never uploads to the Chrome Web Store, uses no store credentials, and never publishes the GitHub draft. A person tests the ZIP, submits the store update, publishes it, and then publishes the draft.
 
 ## Choose the version
 
-`extension/manifest.json` and the tag must match: version `0.0.2` uses tag `v0.0.2`.
+`extension/manifest.json` and the tag must match: version `2026.1220.1` uses tag `v2026.1220.1`.
 
 Use exactly three numeric parts. Each part is `0`–`65535`, has no leading zero, and the version cannot be `0.0.0`. Chrome accepts one to four parts and treats a missing part as zero, but this repository requires three so tags, artifacts, and store versions compare the same way. See [Chrome manifest version](https://developer.chrome.com/docs/extensions/reference/manifest/version).
 
-| Change                                                            | Next version                     |
-| ----------------------------------------------------------------- | -------------------------------- |
-| First release                                                     | `0.0.1`                          |
-| Before 1.0: compatible feature, fix, documentation, or dependency | Patch, such as `0.0.1` → `0.0.2` |
-| Before 1.0: breaking change or user action                        | Minor, such as `0.0.2` → `0.1.0` |
-| 1.0 and later: compatible fix                                     | Patch                            |
-| 1.0 and later: compatible feature                                 | Minor                            |
-| 1.0 and later: breaking change or user action                     | Major                            |
+Maintain the latest store release. Submit verified improvements and fixes as soon as they are ready. We do not routinely backport fixes. Preserve user settings across updates and test any migration before submission.
 
-Before 1.0, reserve `1.0.0` for a stable release. After 1.0, follow [Semantic Versioning](https://semver.org/).
+Use the UTC date when preparing the version. The second part is month × 100 + day. Start the daily sequence at 1, then increment it for each new candidate. For example, January 5 starts at `2027.105.1`. If the date would produce a version at or below a previous tag or upload (including a rollback), increment the last part of the highest version instead.
 
 The Chrome Web Store compares version parts numerically and requires every new upload to be greater than the last one. `0.0.10` is newer than `0.0.9`. Treat every uploaded version as used: do not reuse it. If the store upload or review fails, fix the issue and upload a higher version.
 
-A breaking change needs user guidance. Examples include a settings migration, a new permission prompt, removal of a supported site, or a shortcut behavior change. In `release-notes/v<VERSION>.md`, start with `## Breaking changes`, name the affected versions, explain what changes, state what users must do before or after updating, and describe recovery. Otherwise start with `## Upgrade notes` and say whether existing users need to act. Add highlights and fixes below. The workflow uses this file as the draft body.
+A breaking change needs user guidance. Examples include a settings migration, a new permission prompt, removal of a supported site, or a shortcut behavior change. In `release-notes/v<VERSION>.md`, start with `## Breaking changes`, name the affected versions, explain how users or their agents can recognize affected settings, and give the steps to migrate, verify the result, and recover. Distinguish automatic changes from actions that require user approval. Otherwise start with `## Upgrade notes` and say whether existing users need to act. Add highlights and fixes below. The workflow uses this file as the draft body.
 
 ## Prepare the tag
 
@@ -34,8 +27,8 @@ A breaking change needs user guidance. Examples include a settings migration, a 
    ```sh
    git fetch origin main
    release_commit=$(git rev-parse origin/main)
-   git tag -a v0.0.2 "$release_commit" -m "Release v0.0.2"
-   git push origin refs/tags/v0.0.2
+   git tag -a v2026.1220.1 "$release_commit" -m "Release v2026.1220.1"
+   git push origin refs/tags/v2026.1220.1
    ```
 
 The tag must be annotated, must point to that exact checked commit, and that commit must still be on `main` (or an ancestor of it). A lightweight tag or a tag with a different manifest version stops the workflow. Open **Release** in Actions; when it passes, open the draft under **Releases** and download both assets.
@@ -47,9 +40,9 @@ If **Release** fails, rerun it on the same tag. It reuses an existing draft, lea
 From the directory containing both downloaded files:
 
 ```sh
-unzip -t just-pagination-0.0.2.zip
-shasum -a 256 -c just-pagination-0.0.2.zip.sha256
-unzip -p just-pagination-0.0.2.zip manifest.json
+unzip -t just-pagination-2026.1220.1.zip
+shasum -a 256 -c just-pagination-2026.1220.1.zip.sha256
+unzip -p just-pagination-2026.1220.1.zip manifest.json
 ```
 
 Use `sha256sum -c` on Linux. The manifest version must match the tag.
