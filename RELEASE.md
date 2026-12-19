@@ -16,7 +16,7 @@ Use the UTC date when preparing the version. The second part is month × 100 + d
 
 The Chrome Web Store compares version parts numerically and requires every new upload to be greater than the last one. `0.0.10` is newer than `0.0.9`. Treat every uploaded version as used: do not reuse it. If the store upload or review fails, fix the issue and upload a higher version.
 
-A breaking change needs user guidance. Examples include a settings migration, a new permission prompt, removal of a supported site, or a shortcut behavior change. In `release-notes/v<VERSION>.md`, start with `## Breaking changes`, name the affected versions, explain how users or their agents can recognize affected settings, and give the steps to migrate, verify the result, and recover. Distinguish automatic changes from actions that require user approval. Otherwise start with `## Upgrade notes` and say whether existing users need to act. Add highlights and fixes below. The workflow uses this file as the draft body.
+Prioritize security and usability over backward compatibility. Explain why each breaking change benefits users. Examples include a settings migration, a new permission prompt, removal of a supported site, or a shortcut behavior change. In `release-notes/v<VERSION>.md`, start with `## Breaking changes`, name the affected versions, explain how a user’s AI agent can identify affected settings, and give the steps to migrate, verify the result, and recover. Distinguish automatic changes from actions that require user approval. Otherwise start with `## Upgrade notes` and say whether existing users need to act. Add highlights and fixes below. The workflow uses this file as the draft body.
 
 ## Prepare the tag
 
