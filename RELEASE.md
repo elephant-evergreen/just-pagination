@@ -10,7 +10,7 @@ The workflow never uploads to the Chrome Web Store, uses no store credentials, a
 
 Use exactly three numeric parts. Each part is `0`–`65535`, has no leading zero, and the version cannot be `0.0.0`. Chrome accepts one to four parts and treats a missing part as zero, but this repository requires three so tags, artifacts, and store versions compare the same way. See [Chrome manifest version](https://developer.chrome.com/docs/extensions/reference/manifest/version).
 
-Maintain the latest store release. Submit verified improvements and fixes as soon as they are ready. We do not routinely backport fixes. Preserve user settings across updates and test any migration before submission.
+Maintain the latest store release. Submit verified improvements and fixes as soon as they are ready. We do not backport fixes. Preserve user settings across updates and test any migration before submission.
 
 Use the UTC date when preparing the version. The second part is month × 100 + day. Start the daily sequence at 1, then increment it for each new candidate. For example, January 5 starts at `2027.105.1`. If the date would produce a version at or below a previous tag or upload (including a rollback), increment the last part of the highest version instead.
 
