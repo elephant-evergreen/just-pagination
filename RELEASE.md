@@ -2,7 +2,7 @@
 
 A `vYEAR.MONTHDAY.SEQUENCE` tag starts **Release**. The workflow verifies that the annotated tag points at an exact commit on `main` with a successful **Check** run, then builds the ZIP, verifies its checksum, and creates or resumes a draft [GitHub Release](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository).
 
-The workflow never uploads to the Chrome Web Store, uses no store credentials, and never publishes the GitHub draft. A person tests the ZIP, submits the store update, publishes it, and then publishes the draft.
+The workflow never uploads to the Chrome Web Store, uses no store credentials, and never publishes the GitHub draft. Test the ZIP and submit it for deferred publication. After approval, publish the store update and verify the upgrade before publishing the GitHub draft.
 
 ## Choose the version
 
