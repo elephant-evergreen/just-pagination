@@ -30,7 +30,7 @@ jobs:
           "$RUNNER_TEMP/gh-actions-lock" --verify
       - uses: jdx/mise-action@v5.6.2
         with:
-          version: '2026.12.15'
+          version: '2026.12.18'
           cache: false
       - run: mise exec -- bun install --frozen-lockfile
       - run: mise run check
