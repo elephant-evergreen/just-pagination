@@ -41,6 +41,8 @@ mise run check
 
 This builds `dist/`, checks formatting, and runs the tests. Run `mise run fmt` to format code. `mise run hooks` points Git at `.githooks`, where the pre-push hook runs the same format check before you push. See [contributing](CONTRIBUTING.md) for the lockfile step and the [release guide](RELEASE.md) to package a version for distribution.
 
+Design tokens and shared controls live in `extension/design-system.css`. Preview the popup, settings, and control states in the [UI catalog](catalog.html) with `mise run catalog`; the catalog is not part of the extension package.
+
 ## Install manually
 
 1. Download and extract the ZIP from the [latest release](https://github.com/elephant-evergreen/just-pagination/releases/latest), or [build from source](#build-from-source).

@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Just Pagination UI catalog</title>
+    <link rel="stylesheet" href="extension/design-system.css" />
+    <style>
+      body {
+        margin: 0;
+      }
+      .catalog {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 32px clamp(16px, 4vw, 40px) 64px;
+      }
+      .catalog-head {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+      }
+      .catalog-head h1 {
+        margin: 0;
+        font-size: 28px;
+        letter-spacing: -0.02em;
+      }
+      .catalog-head p,
+      .catalog-section > p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .catalog-section {
+        margin-top: 36px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border);
+      }
+      .catalog-section > h2 {
+        margin: 0 0 12px;
+        font-size: 18px;
+      }
+      .catalog-section > p {
+        margin-bottom: 16px;
+      }
+      .catalog-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 12px;
+      }
+      .token {
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-control);
+      }
+      .token-chip {
+        height: 52px;
+        border-bottom: 1px solid var(--border);
+      }
+      .token-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        font-size: 11px;
+      }
+      .token-meta code,
+      .catalog code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .token-meta span {
+        color: var(--muted);
+      }
+      .catalog-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .catalog-stack {
+        display: grid;
+        gap: 12px;
+      }
+      .catalog-frame {
+        padding: 16px;
+        border: 1px dashed var(--border);
+        border-radius: var(--radius-card);
+      }
+      .catalog-caption {
+        margin: 0 0 8px;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .catalog-settings {
+        max-width: 660px;
+      }
+      .catalog-empty-frame {
+        height: 111px;
+      }
+      .catalog-type {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="catalog">
+      <header class="catalog-head">
+        <h1>Just Pagination UI catalog</h1>
+        <p>
+          Tokens and shared controls from <code>extension/design-system.css</code>. The popup and settings samples use
+          the same components as the extension. This page is for development and is not part of the extension package.
+        </p>
+      </header>
+
+      <section class="catalog-section" aria-labelledby="tokens-heading">
+        <h2 id="tokens-heading">Tokens</h2>
+        <div class="catalog-grid">
+          <div class="token" data-token="--text">
+            <div class="token-chip" style="background: var(--text)"></div>
+            <div class="token-meta"><code>--text</code><span>#19211f</span></div>
+          </div>
+          <div class="token" data-token="--muted">
+            <div class="token-chip" style="background: var(--muted)"></div>
+            <div class="token-meta"><code>--muted</code><span>#53625e</span></div>
+          </div>
+          <div class="token" data-token="--border">
+            <div class="token-chip" style="background: var(--border)"></div>
+            <div class="token-meta"><code>--border</code><span>#d8e0dd</span></div>
+          </div>
+          <div class="token" data-token="--link">
+            <div class="token-chip" style="background: var(--link)"></div>
+            <div class="token-meta"><code>--link</code><span>#274037</span></div>
+          </div>
+          <div class="token" data-token="--surface">
+            <div class="token-chip" style="background: var(--surface)"></div>
+            <div class="token-meta"><code>--surface</code><span>#fff</span></div>
+          </div>
+          <div class="token" data-token="--canvas">
+            <div class="token-chip" style="background: var(--canvas)"></div>
+            <div class="token-meta"><code>--canvas</code><span>#edf0ef</span></div>
+          </div>
+          <div class="token" data-token="--control">
+            <div class="token-chip" style="background: var(--control)"></div>
+            <div class="token-meta"><code>--control</code><span>#252525</span></div>
+          </div>
+          <div class="token" data-token="--radius-control">
+            <div class="token-chip" style="background: var(--muted); border-radius: var(--radius-control)"></div>
+            <div class="token-meta"><code>--radius-control</code><span>7px</span></div>
+          </div>
+          <div class="token" data-token="--radius-card">
+            <div class="token-chip" style="background: var(--muted); border-radius: var(--radius-card)"></div>
+            <div class="token-meta"><code>--radius-card</code><span>14px</span></div>
+          </div>
+          <div class="token" data-token="--font-family">
+            <div class="token-chip" style="display: grid; place-items: center">
+              <span class="catalog-type">Mulish</span>
+            </div>
+            <div class="token-meta"><code>Mulish</code><span>200–900</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="catalog-section" aria-labelledby="actions-heading">
+        <h2 id="actions-heading">Actions</h2>
+        <div class="catalog-row">
+          <div>
+            <p class="catalog-caption">Default</p>
+            <button class="action" type="button">Disable</button>
+          </div>
+          <div>
+            <p class="catalog-caption">Disabled</p>
+            <button class="action" type="button" disabled>Disable</button>
+          </div>
+          <div>
+            <p class="catalog-caption">Busy</p>
+            <button class="action" type="button" aria-busy="true">Connect</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="catalog-section" aria-labelledby="popup-heading">
+        <h2 id="popup-heading">Popup</h2>
+        <div class="catalog-row">
+          <div class="catalog-frame">
+            <p class="catalog-caption">Enabled site</p>
+            <div class="popup active" aria-label="Toolbar popup with an enabled site">
+              <header><img src="extension/assets/icon-32.png" alt="" />Just Pagination</header>
+              <div class="shortcut" aria-label="Turn pages with the left and right arrow keys">
+                <span>Turn pages</span>
+                <kbd aria-hidden="true"
+                  ><svg viewBox="0 0 20 10"><path d="M18.5 5H1.5M5.5 1 1.5 5l4 4" /></svg></kbd
+                ><kbd aria-hidden="true"
+                  ><svg viewBox="0 0 20 10"><path d="M1.5 5h17M14.5 1l4 4-4 4" /></svg
+                ></kbd>
+              </div>
+              <p class="site"><span id="host">example.test</span><span id="status" role="status">Enabled</span></p>
+              <button type="button" class="action" id="site">Disable</button>
+              <footer>
+                <span id="error" role="status"></span>
+                <a href="extension/settings.html" aria-label="Settings (opens in a new tab)"
+                  >Settings
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M9 3h4v4m0-4L7 9m5 0v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3" /></svg
+                ></a>
+              </footer>
+            </div>
+          </div>
+          <div class="catalog-frame">
+            <p class="catalog-caption">No access</p>
+            <div class="popup" aria-label="Toolbar popup with no site access">
+              <header><img src="extension/assets/icon-32.png" alt="" />Just Pagination</header>
+              <div class="shortcut" aria-label="Turn pages with the left and right arrow keys">
+                <span>Turn pages</span>
+                <kbd aria-hidden="true"
+                  ><svg viewBox="0 0 20 10"><path d="M18.5 5H1.5M5.5 1 1.5 5l4 4" /></svg></kbd
+                ><kbd aria-hidden="true"
+                  ><svg viewBox="0 0 20 10"><path d="M1.5 5h17M14.5 1l4 4-4 4" /></svg
+                ></kbd>
+              </div>
+              <p class="site"><span>example.test</span><span role="status">No access</span></p>
+              <button type="button" class="action" disabled>Disable</button>
+              <footer>
+                <span role="status">Checking site access…</span>
+                <a href="extension/settings.html" aria-label="Settings (opens in a new tab)"
+                  >Settings
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M9 3h4v4m0-4L7 9m5 0v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3" /></svg
+                ></a>
+              </footer>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="catalog-section" aria-labelledby="settings-heading">
+        <h2 id="settings-heading">Settings</h2>
+        <div class="catalog-stack catalog-settings">
+          <div class="settings">
+            <div class="window">
+              <header class="bar">
+                <div class="brand"><img class="mark" src="extension/assets/icon.png" alt="" />Just Pagination</div>
+              </header>
+              <div class="layout">
+                <section class="setup" aria-label="Jev setup">
+                  <form>
+                    <label class="field-label" for="jev-key">Jev API key (optional)</label>
+                    <a class="key-link" href="extension/settings.html">Get an API key</a>
+                    <input class="field" id="jev-key" type="password" placeholder="Paste your key" autocomplete="off" />
+                    <p class="form-note">Jev helps identify unclear page controls.</p>
+                    <button class="connect action" type="submit">Connect</button>
+                  </form>
+                </section>
+                <section class="setup" aria-label="Invalid field state">
+                  <form>
+                    <label class="field-label" for="jev-key-invalid">Invalid key</label>
+                    <input
+                      class="field"
+                      id="jev-key-invalid"
+                      aria-invalid="true"
+                      placeholder="Paste your key"
+                      autocomplete="off"
+                    />
+                    <p class="form-note error">The key could not be verified.</p>
+                    <button class="connect action" type="button" disabled>Connect</button>
+                  </form>
+                </section>
+                <section class="gallery" aria-label="Page controls">
+                  <nav class="pager" aria-label="Photo pages">
+                    <button type="button" class="arrow previous" aria-label="Previous page" disabled>
+                      <svg viewBox="0 0 8 12" aria-hidden="true"><path d="M5.4 3 2.6 6l2.8 3" /></svg>
+                    </button>
+                    <div class="page-indicators" role="group" aria-label="Page numbers">
+                      <span class="page-indicator" aria-current="page">1</span>
+                      <span class="page-indicator">2</span>
+                    </div>
+                    <button type="button" class="arrow next" aria-label="Next page">
+                      <svg viewBox="0 0 8 12" aria-hidden="true"><path d="M2.6 3 5.4 6l-2.8 3" /></svg>
+                    </button>
+                  </nav>
+                  <p class="gallery-note">No Jev API key needed for the demo or standard pagination.</p>
+                </section>
+                <section class="sites" aria-labelledby="catalog-sites-heading">
+                  <h2 id="catalog-sites-heading">Disabled sites</h2>
+                  <form>
+                    <div class="site-fields">
+                      <input
+                        type="text"
+                        id="site-url"
+                        value="example.test"
+                        aria-label="Page URL"
+                        aria-invalid="true"
+                        placeholder="Page URL"
+                      />
+                      <button type="submit" class="action" disabled>Disable</button>
+                    </div>
+                    <p id="site-note" class="error">Use a full page URL.</p>
+                  </form>
+                  <div id="site-list" role="region" aria-label="Disabled sites list">
+                    <ul id="site-rows">
+                      <li class="site-row">
+                        example.test
+                        <button type="button" aria-label="Remove example.test">
+                          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9" /></svg>
+                        </button>
+                      </li>
+                      <li class="site-row pending">
+                        example.test
+                        <button type="button" aria-label="Remove example.test">
+                          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3 3 9" /></svg>
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
+          <div class="settings catalog-empty-frame" aria-label="Empty disabled sites state">
+            <div class="empty-sites">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="7.25" />
+                <ellipse cx="10" cy="10" rx="3.25" ry="7.25" />
+                <path d="M3 10h14" />
+              </svg>
+              <span>No disabled sites</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
