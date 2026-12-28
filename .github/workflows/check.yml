@@ -33,4 +33,4 @@ jobs:
           version: '2026.12.18'
           cache: false
       - run: mise exec -- bun install --frozen-lockfile
-      - run: mise run check
+      - run: mise run check:finish
