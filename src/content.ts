@@ -94,6 +94,18 @@ type Decisions = import("./protocol.js").Decisions;
     }
   }
 
+  function listingDestination(raw: string): string | undefined {
+    try {
+      const url = new URL(raw, location.href);
+      if (!/^https?:$/.test(url.protocol) || url.username || url.password) return;
+      if (url.origin === location.origin && url.pathname === location.pathname && url.search === location.search)
+        return;
+      return url.origin + url.pathname + url.search;
+    } catch {
+      return;
+    }
+  }
+
   function availableControl(node: Element): node is HTMLElement {
     if (!(node instanceof HTMLElement) || !node.isConnected || !node.getClientRects().length) return false;
     return (
@@ -836,14 +848,14 @@ type Decisions = import("./protocol.js").Decisions;
       const link = entry.matches("a[href]") ? entry : entry.querySelector("a[href]");
       if (
         !(link instanceof HTMLAnchorElement) ||
-        !safeDestination(link.href) ||
+        !listingDestination(link.href) ||
         adjacentAddress(link.href, "next") ||
         adjacentAddress(link.href, "previous")
       )
         continue;
       const destination = new URL(link.href);
       const entries = destinationsByTag.get(entry.tagName) ?? new Set<string>();
-      entries.add(destination.pathname + destination.search);
+      entries.add(destination.origin + destination.pathname + destination.search);
       destinationsByTag.set(entry.tagName, entries);
     }
     return Math.max(0, ...[...destinationsByTag.values()].map((entries) => entries.size));

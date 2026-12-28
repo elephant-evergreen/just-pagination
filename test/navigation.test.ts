@@ -1201,6 +1201,33 @@ test("a listed append button is pressed when its control name is a known label",
   );
 });
 
+const externalListing = `<div id="items">
+  <div class="entry"><a href="https://example.org/comics/a">A</a></div>
+  <div class="entry"><a href="https://example.org/comics/b">B</a></div>
+  <div class="entry"><a href="https://example.org/comics/c">C</a></div>
+</div>`;
+
+test("a listed append button follows items that link to other sites", async () => {
+  await withPage(`<main>${externalListing}<button id="more">もっと見る</button></main>`, ({ clicks, press }) => {
+    expect(press()).toBe(true);
+    expect(clicks).toEqual(["more"]);
+  });
+});
+
+test("items with non-web destinations do not count as a listing", async () => {
+  await withPage(
+    `<main><div id="items">
+      <div><a href="javascript:alert(1)">A</a></div>
+      <div><a href="mailto:a@example.org">B</a></div>
+      <div><a href="https://user:secret@example.org/comics/c">C</a></div>
+    </div>${showMore}</main>`,
+    ({ clicks, press }) => {
+      expect(press()).toBe(false);
+      expect(clicks).toEqual([]);
+    },
+  );
+});
+
 test("a child label does not override the control name", async () => {
   await withPage(
     `<main>${listing}<button id="more" aria-label="Buy all selected products">` +
