@@ -20,7 +20,7 @@ Public extension, store, and service metadata are allowed, including the Chrome 
 Run the documented check before opening a pull request:
 
 ```sh
-mise run check
+mise run check:finish
 ```
 
 It builds `dist/`, checks formatting, type-checks the tooling, and runs the tests. Run `mise run fmt` to format code.

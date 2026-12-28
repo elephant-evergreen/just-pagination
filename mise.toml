@@ -20,6 +20,9 @@ rmSync("dist", { recursive: true, force: true });
 run = "bun fmt"
 
 [tasks.check]
+run = ["bun fmt --check", "bun check -p tsconfig.tools.json", "bun test ./test"]
+
+[tasks."check:finish"]
 depends = ["build"]
 run = ["bun fmt --check", "bun check -p tsconfig.tools.json", "bun test ./test"]
 
@@ -30,5 +33,5 @@ run = "git config core.hooksPath .githooks"
 run = "bun run scripts/catalog.ts"
 
 [tasks.package]
-depends = ["check"]
+depends = ["check:finish"]
 run = "bun scripts/package-chrome.ts"
