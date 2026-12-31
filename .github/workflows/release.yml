@@ -47,7 +47,7 @@ jobs:
           [ "$runs" -gt 0 ] || fail "Check has not succeeded for $commit on main."
       - uses: jdx/mise-action@v5.8.0
         with:
-          version: '2026.12.21'
+          version: '2026.12.23'
           cache: false
       - run: mise exec -- bun install --frozen-lockfile
       - run: mise run package
